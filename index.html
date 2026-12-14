@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Purple Poop</title>
+<meta name="theme-color" content="#5b2a86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Purple Poop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, kind, a little silly, never clinical-cold
+IDEA: a pocket diary with stickers: tap a sticker, done
+PICTURE: the seven Bristol stool shapes drawn as purple stickers, the log itself up top
+COLOUR and TYPE: deep plum + lavender + peach accent; Fredoka titles, Nunito body
+LAYOUT: one column on phone: log, today, patterns, doctor summary */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf6ff,#170d21);--card:light-dark(#ffffff,#24152f);--ink:light-dark(#2a1638,#f3ecfb);--mute:light-dark(#6f5b80,#b9a6cc);
+--plum:light-dark(#5b2a86,#c9a2f0);--lav:light-dark(#ece0fa,#3a2350);--lav2:light-dark(#d9c4f3,#4d2f6b);--peach:#ff8a5b;--red:light-dark(#c2264b,#ff7a96);
+--line:light-dark(#e6dbf2,#3a2a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.top{background:var(--plum);color:light-dark(#fff,#1b0f26);padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) 56px}
+.top .row{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto}
+.top h1{font-size:32px}.top p{margin:2px 0 0;opacity:.85;font-size:14px}
+.wrap{max-width:760px;margin:-40px auto calc(40px + env(safe-area-inset-bottom));padding:0 max(3vw,12px);display:grid;gap:16px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px #5b2a8666}
+.card h2{font-size:22px;margin-bottom:4px}.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.daynav{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
+.daynav strong{font-family:Fredoka;font-size:18px;text-align:center;flex:1}
+.ico{width:44px;height:44px;border-radius:50%;border:0;background:var(--lav);color:var(--plum);font:700 20px Nunito;cursor:pointer}
+.dpick{flex:1;position:relative;display:grid;justify-items:center;cursor:pointer;line-height:1.15}.dpick span{font-size:12.5px;color:var(--mute);font-weight:700}
+.dpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.past{display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:#ffe1d4;color:#6b2a12;border-radius:14px;padding:8px 8px 8px 12px;font-weight:800;font-size:14px;margin-bottom:12px}.past.on{display:flex}.past .chip{background:#fff;border-color:#fff;color:#6b2a12}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ty{border:2px solid transparent;background:var(--lav);color:var(--plum);border-radius:16px;padding:8px 4px 6px;cursor:pointer;font:700 12.5px/1.2 Nunito;display:grid;justify-items:center;gap:2px;min-height:84px}
+.ty svg{width:56px;height:32px}.ty small{font-weight:600;color:var(--mute);font-size:11.5px}
+.ty[aria-pressed=true]{border-color:var(--plum);background:var(--lav2)}
+.grp{margin-top:14px}.grp>label,.lbl{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;min-height:40px;font:600 14px Nunito;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:light-dark(#fff,#1b0f26)}
+.chip.warn[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.go{display:flex;gap:10px;margin-top:16px;align-items:center}
+#cUrl,#cKey{font:600 16px Nunito;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input[type=time]{font:600 16px Nunito;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.btn{flex:1;border:0;border-radius:14px;background:var(--peach);color:#2a1638;font:700 17px Fredoka;min-height:50px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}.btn.ghost{background:var(--lav);color:var(--plum);flex:none;padding:0 16px;font-size:15px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 10px}
+.list li svg{width:40px;height:24px;color:var(--plum);flex:none}.list .t{font-weight:800;white-space:nowrap}.list .d{flex:1;font-size:13.5px;color:var(--mute)}
+.list .x{border:0;background:none;color:var(--mute);font-size:20px;width:40px;height:40px;cursor:pointer}
+.empty{color:var(--mute);font-size:14px;margin:8px 0 0}
+.flag{background:light-dark(#fde7ec,#3d1422);color:var(--red);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.stat{background:var(--bg);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font:700 clamp(20px,5vw,26px) Fredoka;color:var(--plum)}.stat span{font-size:12px;color:var(--mute)}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;align-items:end;height:120px;border-bottom:1.5px solid var(--line);padding-bottom:4px}
+.col{display:flex;flex-direction:column-reverse;gap:3px;align-items:center}
+.dot{width:min(16px,90%);aspect-ratio:1;border-radius:50%}
+.h{background:#8a5a2b}.o{background:var(--plum)}.l{background:var(--peach)}
+.dl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.trig{display:grid;gap:8px;margin-top:6px}
+.tr{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.bar{height:12px;background:var(--lav);border-radius:6px;position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.tr .n{text-align:right;font-weight:800;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto}
+.saved{font:700 14px Nunito;color:var(--plum);background:var(--lav);border-radius:999px;padding:6px 12px;opacity:0;transition:opacity .2s;white-space:nowrap}.saved.on{opacity:1}
+.status{font-size:12.5px;color:var(--mute);text-align:center}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="56" rx="24" ry="5" fill="#00000030"/><path d="M10 50c-4-9 6-13 9-13-2-7 5-12 11-11 0-7 7-11 11-6 4 4 0 8-1 9 7 0 11 6 8 11 6 1 8 7 5 11z" fill="#c9a2f0" stroke="#fff" stroke-width="2.5"/><circle cx="25" cy="42" r="3" fill="#2a1638"/><circle cx="39" cy="42" r="3" fill="#2a1638"/><path d="M27 48q5 4 10 0" stroke="#2a1638" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+<div><h1>Purple Poop</h1><p>Little logs, big patterns</p></div></div></header>
+<main class="wrap">
+<section class="card" id="logCard">
+<div class="daynav"><button class="ico" id="prev" aria-label="Previous day">‹</button><label class="dpick"><strong id="dayLbl">Today</strong><span>Change day ▾</span><input type="date" id="dPick" aria-label="Pick a day to log"></label><button class="ico" id="next" aria-label="Next day">›</button></div>
+<div class="past" id="past"><span id="pastTxt"></span><button class="chip" id="toToday">Back to today</button></div>
+<h2>Log a poop</h2><p class="sub">Tap the shape that matches. Everything else is optional.</p>
+<div class="types" id="types"></div>
+<div class="grp"><span class="lbl">How urgent?</span><div class="chips" data-k="urg"><button class="chip" data-v="0">Calm</button><button class="chip" data-v="1">Rushed</button><button class="chip" data-v="2">Emergency</button></div></div>
+<div class="grp"><span class="lbl">Cramps or pain?</span><div class="chips" data-k="pain"><button class="chip" data-v="0">None</button><button class="chip" data-v="1">Mild</button><button class="chip" data-v="2">Bad</button></div></div>
+<div class="grp"><span class="lbl">Anything else?</span><div class="chips" data-k="flags"><button class="chip" data-v="strain">Strained</button><button class="chip" data-v="inc">Felt unfinished</button><button class="chip warn" data-v="blood">Blood or black</button></div></div>
+<div class="go"><input type="time" id="time" aria-label="Time"><button class="btn" id="save" disabled>Save poop</button></div>
+<ul class="list" id="dayList"></ul>
+<p class="empty" id="noneToday">Nothing logged this day. No poop is data too.</p>
+</section>
+<section class="card">
+<div class="daynav" style="margin:0"><h2>Day check-in</h2><span class="saved" id="ciSaved" aria-live="polite"></span></div><p class="sub">Once a day, takes 10 seconds. Each tap saves straight away, no button needed. <b id="ciDay">Today</b>.</p>
+<div class="grp"><span class="lbl">Stress</span><div class="chips" data-d="stress"><button class="chip" data-v="0">Low</button><button class="chip" data-v="1">Medium</button><button class="chip" data-v="2">High</button></div></div>
+<div class="grp"><span class="lbl">Sleep last night</span><div class="chips" data-d="sleep"><button class="chip" data-v="0">Good</button><button class="chip" data-v="1">Okay</button><button class="chip" data-v="2">Bad</button></div></div>
+<div class="grp"><span class="lbl">Ate or drank today</span><div class="chips" data-m="tags" id="tagChips"></div></div>
+<div class="grp"><span class="lbl">Took today</span><div class="chips" data-m="meds" id="medChips"></div></div>
+</section>
+<section class="card">
+<h2>Patterns</h2><p class="sub" id="patSub">Last 30 days</p>
+<div class="stats" id="stats"></div>
+<span class="lbl">Last 14 days</span>
+<div class="strip" id="strip"></div><div class="dl" id="dl"></div>
+<div class="key"><span><i class="h"></i>Hard (1–2)</span><span><i class="o"></i>Normal (3–5)</span><span><i class="l"></i>Loose (6–7)</span></div>
+<div id="flagBox"></div>
+<div class="grp"><span class="lbl">Possible triggers</span><p class="sub" style="margin:0">Chance of a loose (or hard) poop that day or the next, compared with her usual.</p><div class="trig" id="trig"></div></div>
+<p class="note">Patterns, not proof. Give it 2–3 weeks before reading much into them.</p>
+</section>
+<section class="card">
+<h2>For the doctor</h2><p class="sub">A plain summary of the last 30 days to show a GP or gastroenterologist.</p>
+<pre id="summary"></pre>
+<div class="go"><button class="btn ghost" id="copy">Copy summary</button><span class="status" id="copied"></span></div>
+</section>
+<section class="card">
+<h2>Backup</h2><p class="sub">Everything lives on this phone only. Save a backup now and then, especially before clearing browser data or changing phones.</p>
+<div class="go"><button class="btn" id="bk">Save backup file</button><label class="btn ghost" style="display:grid;place-items:center;cursor:pointer">Restore<input type="file" id="rs" accept=".json,application/json" hidden></label></div>
+<p class="status" id="bkMsg"></p>
+<div class="grp"><span class="lbl">Automatic cloud backup (Google Sheet)</span>
+<p class="sub" id="cloudInfo">Not connected. Once set up, every tap is backed up and survives a phone reset.</p>
+<div id="cloudForm" style="display:grid;gap:8px">
+<input id="cUrl" placeholder="Backup web address, or paste her restore link" autocomplete="off">
+<input id="cKey" placeholder="Passcode" autocomplete="off">
+<button class="btn" id="cGo">Connect backup</button></div>
+<div id="cloudOn" class="go" style="display:none"><button class="btn ghost" id="cLink">Copy restore link</button><button class="btn ghost" id="cSync">Sync now</button><button class="btn ghost" id="cOff">Disconnect</button></div>
+<p class="status" id="cMsg"></p></div>
+</section>
+<p class="status" id="status">Saved on this phone</p>
+</main>
+<script>
+{
+const TYPES=[
+[1,'Hard lumps','constipated','<circle cx="9" cy="13" r="5"/><circle cx="21" cy="10" r="4.5"/><circle cx="31" cy="15" r="5"/>'],
+[2,'Lumpy log','constipated','<circle cx="8" cy="13" r="6"/><circle cx="16" cy="11" r="6.5"/><circle cx="25" cy="13" r="6.5"/><circle cx="33" cy="12" r="5.5"/>'],
+[3,'Cracked log','normal','<rect x="3" y="6" width="34" height="13" rx="6.5"/><path d="M12 7v4M20 18v-4M28 7v4" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/>'],
+[4,'Smooth snake','ideal','<path d="M4 16c6-9 12 2 18-5s10-2 14 1" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/>'],
+[5,'Soft blobs','a bit soft','<ellipse cx="9" cy="14" rx="7" ry="5"/><ellipse cx="22" cy="12" rx="6" ry="4.5"/><ellipse cx="33" cy="15" rx="5" ry="4"/>'],
+[6,'Mushy','loose','<path d="M4 17c0-5 5-5 7-8 3-3 6 1 9-1 4-2 8 0 9 3 3 0 8 2 7 6-1 3-30 3-32 0z"/>'],
+[7,'Watery','diarrhoea','<path d="M3 18c4-4 8 0 12-2s8-3 12-1 8 2 10 1v4H3z"/><circle cx="12" cy="8" r="2.5"/><circle cx="25" cy="6" r="2"/>']];
+const TAGS=[['coffee','Coffee'],['dairy','Dairy'],['spicy','Spicy'],['fatty','Fried or fatty'],['alcohol','Alcohol'],['gluten','Bread or pasta'],['onion','Onion or garlic'],['beans','Beans or lentils'],['sweet','Sweeteners'],['bigmeal','Big meal'],['skipped','Skipped meals'],['lowwater','Not much water'],['veg','Lots of veg or fibre']];
+const MEDS=[['fibre','Fibre'],['laxative','Laxative'],['loperamide','Imodium'],['pepper','Peppermint'],['probiotic','Probiotic'],['other','Other meds']];
+const FACT=[...TAGS,['stress2','High stress'],['sleep2','Bad sleep'],['period','Period']];
+const svg=(t)=>'<svg viewBox="0 0 40 24" fill="currentColor" aria-hidden="true">'+TYPES[t-1][3]+'</svg>';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const nowT=()=>new Date().toTimeString().slice(0,5);
+let lastView='',days={},view=today(),draft={type:0,urg:null,pain:null,flags:[]};
+let col=null,remote=false;/* standalone: device only */const chain={},pend={};let ciT=0;
+function ciFlash(txt){const s=$('ciSaved');s.textContent=txt;s.classList.add('on');clearTimeout(ciT);ciT=setTimeout(()=>s.classList.remove('on'),1800)}
+try{days=JSON.parse(localStorage.getItem('pp.days')||'{}')||{}}catch(e){days={}}
+const blank=d=>({date:d,bms:[],stress:null,sleep:null,period:false,tags:[],meds:[]});
+const day=d=>days[d]||(days[d]=blank(d));
+const clean=o=>({date:String(o.date),bms:(o.bms||[]).filter(b=>b&&b.type>=1&&b.type<=7).map(b=>({id:String(b.id),t:String(b.t||'').slice(0,5),type:+b.type,urg:b.urg==null?null:+b.urg,pain:b.pain==null?null:+b.pain,strain:!!b.strain,inc:!!b.inc,blood:!!b.blood})),stress:o.stress==null?null:+o.stress,sleep:o.sleep==null?null:+o.sleep,period:!!o.period,tags:(o.tags||[]).map(String),meds:(o.meds||[]).map(String),u:+o.u||0});
+function save(d){
+day(d).u=Date.now();queuePush(d);
+try{localStorage.setItem('pp.days',JSON.stringify(days))}catch(e){}
+if(!remote||!col)return;
+const body=clean(day(d));pend[d]=(pend[d]||0)+1;
+chain[d]=(chain[d]||Promise.resolve()).then(()=>col.doc('d'+d).set(body)).catch(e=>{
+if(e&&e.code==='unavailable')return new Promise(r=>setTimeout(r,800+Math.random()*800)).then(()=>col.doc('d'+d).set(body)).catch(()=>{});
+if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='quota_exceeded')){remote=false;$('status').textContent='Couldn’t save to her account, so saving on this device only'}
+}).finally(()=>{pend[d]--});
+}
+/* ---------- logging ---------- */
+$('types').innerHTML=TYPES.map(t=>'<button class="ty" data-t="'+t[0]+'" aria-pressed="false">'+svg(t[0])+'<span>'+t[1]+'</span><small>Type '+t[0]+' · '+t[2]+'</small></button>').join('');
+$('types').addEventListener('click',e=>{const b=e.target.closest('.ty');if(!b)return;draft.type=+b.dataset.t;paintDraft()});
+document.querySelectorAll('[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=g.dataset.k,v=b.dataset.v;
+if(k==='flags'){draft.flags=draft.flags.includes(v)?draft.flags.filter(x=>x!==v):[...draft.flags,v]}else{draft[k]=draft[k]===+v?null:+v}paintDraft()}));
+function paintDraft(){
+document.querySelectorAll('.ty').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===draft.type));
+document.querySelectorAll('[data-k]').forEach(g=>g.querySelectorAll('.chip').forEach(b=>{const k=g.dataset.k,v=b.dataset.v;b.setAttribute('aria-pressed',k==='flags'?draft.flags.includes(v):draft[k]===+v)}));
+$('save').disabled=!draft.type;
+}
+$('save').addEventListener('click',()=>{if(!draft.type)return;
+const d=day(view);d.bms.push({id:Date.now().toString(36),t:$('time').value||nowT(),type:draft.type,urg:draft.urg,pain:draft.pain,strain:draft.flags.includes('strain'),inc:draft.flags.includes('inc'),blood:draft.flags.includes('blood')});
+d.bms.sort((a,b)=>a.t<b.t?-1:1);save(view);draft={type:0,urg:null,pain:null,flags:[]};paintDraft();render();
+const c=$('logCard');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+$('save').textContent='Saved ✓';setTimeout(render,1400)});
+$('dayList').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const d=day(view);d.bms=d.bms.filter(x=>x.id!==b.dataset.id);save(view);render()});
+$('prev').onclick=()=>{view=add(view,-1);render()};
+$('dPick').addEventListener('change',e=>{const v=e.target.value;if(/^\d{4}-\d\d-\d\d$/.test(v)){view=v>today()?today():v;render()}});
+$('toToday').onclick=()=>{view=today();render()};
+$('next').onclick=()=>{if(view<today()){view=add(view,1);render()}};
+/* ---------- check-in ---------- */
+$('tagChips').innerHTML=TAGS.map(t=>'<button class="chip" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'<button class="chip" data-v="period" data-p="1">Period day</button>';
+$('medChips').innerHTML=MEDS.map(t=>'<button class="chip" data-v="'+t[0]+'">'+t[1]+'</button>').join('');
+document.querySelectorAll('[data-d]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const d=day(view),k=g.dataset.d;d[k]=d[k]===+b.dataset.v?null:+b.dataset.v;save(view);render();ciFlash('Saved ✓')}));
+document.querySelectorAll('[data-m]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const d=day(view),k=g.dataset.m,v=b.dataset.v;
+if(b.dataset.p)d.period=!d.period;else d[k]=d[k].includes(v)?d[k].filter(x=>x!==v):[...d[k],v];save(view);render();ciFlash('Saved ✓')}));
+/* ---------- analysis ---------- */
+const cls=t=>t<=2?'h':t>=6?'l':'o';
+const factors=d=>{const f=[...(d.tags||[])];if(d.stress===2)f.push('stress2');if(d.sleep===2)f.push('sleep2');if(d.period)f.push('period');return f};
+function analyse(){
+const end=today(),list=[];for(let i=29;i>=0;i--)list.push(add(end,-i));
+const logged=list.filter(d=>days[d]&&(days[d].bms.length||factors(days[d]).length||days[d].stress!=null));
+const all=logged.flatMap(d=>days[d].bms);
+const n=all.length,pc=c=>n?Math.round(all.filter(b=>cls(b.type)===c).length/n*100):0;
+let gap=0,run=0,first=logged[0];if(first)for(const d of list.filter(d=>d>=first)){if(days[d]&&days[d].bms.length)run=0;else{run++;gap=Math.max(gap,run)}}
+const out=d=>{const b=[...(days[d]?.bms||[]),...(days[add(d,1)]?.bms||[])];return{l:b.some(x=>x.type>=6),h:b.some(x=>x.type<=2)}};
+const base={l:0,h:0};logged.forEach(d=>{const o=out(d);base.l+=o.l;base.h+=o.h});
+const bl=logged.length?base.l/logged.length:0,bh=logged.length?base.h/logged.length:0;
+const tr=FACT.map(([k,lab])=>{const ds_=logged.filter(d=>factors(days[d]).includes(k));if(ds_.length<3)return null;
+let l=0,h=0;ds_.forEach(d=>{const o=out(d);l+=o.l;h+=o.h});return{lab,n:ds_.length,l:l/ds_.length,h:h/ds_.length}}).filter(Boolean)
+.map(t=>({...t,score:Math.max(t.l-bl,t.h-bh)})).sort((a,b)=>b.score-a.score);
+const blood=list.filter(d=>d>=add(end,-13)&&days[d]?.bms.some(b=>b.blood));
+return{list,logged,n,per:logged.length?(n/logged.length).toFixed(1):'–',hard:pc('h'),ok:pc('o'),loose:pc('l'),gap,bl,bh,tr,blood,
+urgent:all.filter(b=>b.urg===2).length,pain:all.filter(b=>b.pain===2).length,strain:all.filter(b=>b.strain).length};
+}
+/* ---------- render ---------- */
+function render(){
+const t=today();$('next').disabled=view>=t;$('next').style.opacity=view>=t?.35:1;
+$('dayLbl').textContent=view===t?'Today':view===add(t,-1)?'Yesterday':new Date(view+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+$('dPick').max=t;$('dPick').value=view;
+$('past').classList.toggle('on',view!==t);$('pastTxt').textContent='Logging for '+$('dayLbl').textContent+'. Set the time below.';
+$('save').textContent=view===t?'Save poop':'Save to '+$('dayLbl').textContent;
+$('ciDay').textContent='Filling in: '+$('dayLbl').textContent;
+if(!$('time').value||view!==lastView){$('time').value=view===t?nowT():'12:00';lastView=view}
+const d=days[view]||blank(view);
+$('dayList').innerHTML=d.bms.map(b=>{const bits=[TYPES[b.type-1][1],['calm','rushed','emergency'][b.urg],['','mild cramps','bad cramps'][b.pain],b.strain&&'strained',b.inc&&'unfinished',b.blood&&'blood'].filter(Boolean).join(' · ');
+return '<li>'+svg(b.type)+'<span class="t">'+esc(b.t)+'</span><span class="d">'+esc(bits)+'</span><button class="x" data-id="'+esc(b.id)+'" aria-label="Delete">×</button></li>'}).join('');
+$('noneToday').style.display=d.bms.length?'none':'block';
+document.querySelectorAll('[data-d]').forEach(g=>g.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',d[g.dataset.d]===+b.dataset.v)));
+document.querySelectorAll('[data-m]').forEach(g=>g.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p?d.period:(d[g.dataset.m]||[]).includes(b.dataset.v))));
+const a=analyse();
+$('patSub').textContent=a.logged.length?'Last 30 days · '+a.logged.length+' days logged · '+a.n+' poops':'Nothing yet. Log a few days and this fills in.';
+$('stats').innerHTML=[[a.per,'poops a day'],[a.hard+'%','hard'],[a.loose+'%','loose'],[a.gap+(a.gap===1?' day':' days'),'longest gap']].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
+const l14=a.list.slice(-14);
+$('strip').innerHTML=l14.map(d=>'<div class="col">'+(days[d]?.bms||[]).slice(0,6).map(b=>'<i class="dot '+cls(b.type)+'"></i>').join('')+'</div>').join('');
+$('dl').innerHTML=l14.map((d,i)=>'<span>'+(i%2&&i!==13?'':new Date(d+'T12:00').getDate())+'</span>').join('');
+$('flagBox').innerHTML=a.blood.length?'<div class="flag">Blood or black poop logged on '+a.blood.length+' day'+(a.blood.length>1?'s':'')+' in the last 2 weeks. Worth mentioning to a GP soon, even if it stops.</div>':'';
+$('trig').innerHTML=a.tr.length?a.tr.slice(0,8).map(x=>{const loose=(x.l-a.bl)>=(x.h-a.bh),v=loose?x.l:x.h,b=loose?a.bl:a.bh;
+return '<div class="tr"><span>'+esc(x.lab)+'</span><div class="bar" title="usual '+Math.round(b*100)+'%"><i style="width:'+Math.round(v*100)+'%;background:'+(loose?'var(--peach)':'#8a5a2b')+'"></i><i style="left:'+Math.round(b*100)+'%;width:2px;background:var(--ink)"></i></div><span class="n">'+Math.round(v*100)+'% '+(loose?'loose':'hard')+'</span></div>'}).join('')+'<p class="note">The thin line is her usual rate. Each factor needs 3+ days logged to appear.</p>'
+:'<p class="empty">Tick foods, stress, sleep and period days in the check-in. Anything logged on 3+ days shows up here.</p>';
+const fl=a.tr.filter(x=>x.score>=.15).map(x=>x.lab);
+$('summary').textContent=['Bowel diary, '+a.list[0]+' to '+a.list[29],'Days logged: '+a.logged.length+'   Bowel movements: '+a.n+' (avg '+a.per+'/day)',
+'Bristol type: hard 1–2 '+a.hard+'%, normal 3–5 '+a.ok+'%, loose 6–7 '+a.loose+'%','Longest stretch with none: '+a.gap+' days',
+'Urgent episodes: '+a.urgent+'   Bad cramps: '+a.pain+'   Straining: '+a.strain,
+'Blood or black stool (last 14 days): '+(a.blood.length?a.blood.join(', '):'none logged'),
+'Possible associations: '+(fl.length?fl.join(', '):'none clear yet')].join('\n');
+}
+$('copy').onclick=()=>{navigator.clipboard.writeText($('summary').textContent).then(()=>$('copied').textContent='Copied',()=>$('copied').textContent='Select the text and copy it')};
+render();paintDraft();
+/* ---------- Google Sheet cloud backup ---------- */
+let cloud=null,dirty=new Set(),pushT=0,busy=false;
+try{cloud=JSON.parse(localStorage.getItem('pp.cloud')||'null')}catch(e){}
+function setCloud(c){cloud=c;try{c?localStorage.setItem('pp.cloud',JSON.stringify(c)):localStorage.removeItem('pp.cloud')}catch(e){}paintCloud()}
+function paintCloud(){$('cloudForm').style.display=cloud?'none':'grid';$('cloudOn').style.display=cloud?'flex':'none';
+$('cloudInfo').textContent=cloud?'Connected. Every change is backed up to your Google Sheet.':'Not connected. Once set up, every tap is backed up and survives a phone reset.';
+$('status').textContent=cloud?'Saved on this phone and backed up to Google Sheets':'Saved on this phone only. Set up cloud backup below'}
+function cmsg(t){$('cMsg').textContent=t}
+function queuePush(d){if(typeof cloud==='undefined'||!cloud)return;dirty.add(d);clearTimeout(pushT);pushT=setTimeout(push,1500)}
+async function push(){if(!cloud||busy||!dirty.size)return;busy=true;const ks=[...dirty];dirty.clear();const body={};ks.forEach(k=>{if(days[k])body[k]=clean(days[k])});
+try{const r=await fetch(cloud.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:cloud.key,days:body})});const j=await r.json();if(!j.ok)throw new Error(j.error||'refused');
+cmsg('Backed up '+new Date().toTimeString().slice(0,5))}
+catch(e){ks.forEach(k=>dirty.add(k));cmsg('Backup didn’t go through. Will retry when online.');setTimeout(push,20000)}
+busy=false;if(dirty.size)setTimeout(push,500)}
+async function pull(){const r=await fetch(cloud.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:cloud.key,action:'get'})});const j=await r.json();if(!j.ok)throw new Error(j.error||'refused');
+let changed=0;Object.values(j.days||{}).forEach(v=>{if(!v||!/^\d{4}-\d\d-\d\d$/.test(v.date))return;const c=clean(v),cur=days[c.date];
+if(!cur||(c.u||0)>(cur.u||0)){days[c.date]=c;changed++}else if((cur.u||0)>(c.u||0))dirty.add(c.date)});
+Object.keys(days).forEach(k=>{if(!j.days||!j.days[k])dirty.add(k)});
+try{localStorage.setItem('pp.days',JSON.stringify(days))}catch(e){}render();return changed}
+async function connect(url,key){url=url.trim();key=(key||'').trim();{const m=url.match(/restore=([^&]+)&code=([^&\s]+)/);if(m){url=decodeURIComponent(m[1]);key=decodeURIComponent(m[2])}}
+if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){cmsg('That address should start with https://script.google.com/');return}
+if(!key){cmsg('Add the passcode');return}
+cmsg('Connecting…');const old=cloud;cloud={url,key};
+try{const n=await pull();setCloud({url,key});cmsg('Connected. '+(n?'Restored '+n+' days from backup.':'Backup is up to date.'));push()}
+catch(e){cloud=old;cmsg('Couldn’t connect. Check the address and passcode.')}}
+$('cGo').onclick=()=>connect($('cUrl').value,$('cKey').value);
+$('cOff').onclick=()=>{setCloud(null);cmsg('Disconnected. Your Google Sheet still has everything.')};
+$('cSync').onclick=async()=>{cmsg('Syncing…');try{await pull();await push();cmsg('All synced '+new Date().toTimeString().slice(0,5))}catch(e){cmsg('Couldn’t reach the backup right now.')}};
+$('cLink').onclick=()=>{const l=location.origin+location.pathname+'#restore='+encodeURIComponent(cloud.url)+'&code='+encodeURIComponent(cloud.key);
+navigator.clipboard.writeText(l).then(()=>cmsg('Restore link copied. Keep it somewhere safe (notes app, WhatsApp to yourself, email). After a phone reset, open it and everything comes back.'),()=>cmsg(l))};
+paintCloud();
+{const m=location.hash.match(/restore=([^&]+)&code=([^&]+)/);if(m){history.replaceState(null,'',location.pathname);connect(decodeURIComponent(m[1]),decodeURIComponent(m[2]))}
+else if(cloud){pull().then(()=>push()).catch(()=>cmsg('Offline. Will back up when connected.'))}}
+addEventListener('online',()=>push());
+$('bk').onclick=()=>{const blob=new Blob([JSON.stringify({app:'purple-poop',v:1,days},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purple-poop-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('bkMsg').textContent='Backup saved to Downloads/Files'};
+$('rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||o.app!=='purple-poop'||typeof o.days!=='object')throw 0;let n=0;
+Object.values(o.days).forEach(v=>{if(v&&/^\d{4}-\d\d-\d\d$/.test(v.date)){const c=clean(v),cur=days[c.date];if(cur){const ids=new Set(cur.bms.map(b=>b.id));c.bms.forEach(b=>{if(!ids.has(b.id))cur.bms.push(b)});cur.bms.sort((a,b)=>a.t<b.t?-1:1);cur.tags=[...new Set([...cur.tags,...c.tags])];cur.meds=[...new Set([...cur.meds,...c.meds])];cur.period=cur.period||c.period;if(cur.stress==null)cur.stress=c.stress;if(cur.sleep==null)cur.sleep=c.sleep}else days[c.date]=c;n++}});
+try{localStorage.setItem('pp.days',JSON.stringify(days))}catch(_){}render();$('bkMsg').textContent='Restored '+n+' days'}).catch(()=>{$('bkMsg').textContent='That file isn’t a Purple Poop backup'});e.target.value=''};
+}
+</script>
+</body>
+</html>
